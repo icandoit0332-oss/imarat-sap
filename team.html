@@ -894,7 +894,8 @@ body:not(.admin-mode) .admin-only { display:none !important; }
       <select class="tb-filter" id="fConsultant" onchange="renderTasks()">
         <option value="">All Consultants</option>
         <option value="Abdul Wasay">Abdul Wasay</option>
-        <option value="Ayaz">Ayaz</option>
+        <option value="Momin">Momin</option>
+        <option value="Ayaz">Ayaz (former)</option>
         <option value="Hassan">Hassan</option>
         <option value="Sarmad">Sarmad</option>
         <optgroup label="ABAP Developers">
@@ -961,7 +962,8 @@ body:not(.admin-mode) .admin-only { display:none !important; }
       <select class="cal-filter" id="calFilterConsultant" onchange="renderCalendar()">
         <option value="">All Consultants</option>
         <option value="Abdul Wasay">Abdul Wasay</option>
-        <option value="Ayaz">Ayaz</option>
+        <option value="Momin">Momin</option>
+        <option value="Ayaz">Ayaz (former)</option>
         <option value="Hassan">Hassan</option>
         <option value="Sarmad">Sarmad</option>
         <optgroup label="ABAP Developers">
@@ -1246,14 +1248,14 @@ body:not(.admin-mode) .admin-only { display:none !important; }
 //  CONFIG
 // ══════════════════════════════════════════
 const CONSULTANTS = {
-  FICO: ['Abdul Wasay', 'Ayaz'],
+  FICO: ['Abdul Wasay', 'Momin'],
   MM:   ['Hassan'],
   HCM:  ['Sarmad'],
   PS:   ['Shahzad Iqbal'],
   PM:   ['Abdul Wasay'],
 };
 
-const ALL_CONSULTANTS = ['Abdul Wasay', 'Ayaz', 'Hassan', 'Sarmad', 'Shahzad Iqbal'];
+const ALL_CONSULTANTS = ['Abdul Wasay', 'Momin', 'Hassan', 'Sarmad', 'Shahzad Iqbal'];
 const ALL_ABAP = ['Saad', 'Zeeshan', 'Hussain'];
 
 const STATUS_ORDER = ['Not Started','In Progress','UAT','Completed'];
@@ -1267,6 +1269,7 @@ function doPost(e) { return handleRequest(e); }
 // ── EMAIL ADDRESSES ──
 var WASAY    = 'abdul.wasay@imarat.com.pk';
 var AYAZ     = 'ayaz.mughl@hotmail.com';
+var MOMIN    = 'muhammad.momin@imarat.com.pk';
 var HASSAN   = 'h.abbasi@propmax.ai';
 var RAO      = 'Rao.imran@imarat.com.pk';
 var SARMAD   = 'sarmad.mudassar@gmail.com';
@@ -1277,7 +1280,7 @@ var UMER     = 'umer.naeem@imarat.com.pk';
 var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxGsPIkGoZxVFqZ-17h1TLm1wAEB_h0J8Dax2DBlTNQgN6nrCVqJUjt7fZaIgMZWowg/exec';
 
 var MODULE_EMAIL = { 'FICO': WASAY, 'MM': HASSAN, 'HCM': SARMAD };
-var CONS_EMAIL   = { 'Abdul Wasay': WASAY, 'Ayaz': AYAZ, 'Hassan': HASSAN, 'Sarmad': SARMAD, 'Rao Imran': RAO };
+var CONS_EMAIL   = { 'Abdul Wasay': WASAY, 'Momin': MOMIN, 'Ayaz': AYAZ, 'Hassan': HASSAN, 'Sarmad': SARMAD, 'Rao Imran': RAO };
 var ABAP_EMAIL   = { 'Saad': SAAD, 'Zeeshan': ZEESHAN, 'Hussain': HUSSAIN };
 
 function mail(to, subj, body) {
@@ -2112,7 +2115,7 @@ async function removeDepartment(name) {
 // ══════════════════════════════════════════
 var defaultCons = [
   { name:'Abdul Wasay', email:'abdul.wasay@imarat.com.pk', type:'FICO' },
-  { name:'Ayaz',        email:'ayaz.mughl@hotmail.com',    type:'FICO' },
+  { name:'Momin',       email:'muhammad.momin@imarat.com.pk', type:'FICO' },
   { name:'Hassan',      email:'h.abbasi@propmax.ai',       type:'MM'   },
   { name:'Sarmad',      email:'sarmad.mudassar@gmail.com', type:'HCM'  },
   { name:'Saad',        email:'saadzahid537@gmail.com',    type:'ABAP' },
@@ -2568,7 +2571,7 @@ async function passToCollaborator(id, name) {
 async function addCollaboratorUI(id) {
   const req = requirements.find(r => r.id === id);
   if (!req) return;
-  const name = prompt('Add collaborator (consultant name)\ne.g. Hassan, Sarmad, Ayaz, Abdul Wasay');
+  const name = prompt('Add collaborator (consultant name)\ne.g. Hassan, Sarmad, Momin, Abdul Wasay');
   if (name === null) return;
   if (!name.trim()) { showToast('Enter a name', 'error'); return; }
   const module = (prompt('Which module do they cover? (FICO / MM / HCM)\nOptional — leave blank to skip') || '').trim();
@@ -3507,7 +3510,7 @@ function openModal(id) {
           <div class="modal-detail-label" style="margin-bottom:6px">Functional Consultant</div>
           <select id="m-consultant" style="width:100%;background:var(--surface);border:1.5px solid var(--border2);border-radius:7px;padding:8px 10px;color:var(--text);font-size:13px;outline:none">
             <option value="">— Select —</option>
-            ${['Abdul Wasay','Ayaz','Hassan','Sarmad','Shahzad Iqbal'].map(c=>`<option value="${c}" ${c===r.consultant?'selected':''}>${c}</option>`).join('')}
+            ${['Abdul Wasay','Momin','Hassan','Sarmad','Shahzad Iqbal'].map(c=>`<option value="${c}" ${c===r.consultant?'selected':''}>${c}</option>`).join('')}
           </select>
         </div>
         <div>
