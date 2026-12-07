@@ -2923,6 +2923,17 @@ function buildTable(data, mini=false) {
 // ══════════════════════════════════════════
 //  RANKINGS
 // ══════════════════════════════════════════
+// Score = average of three percentages, so it always sits between 0 and 100.
+// Tasks completed is normalised against the highest count in the same leaderboard.
+function applyPercentScore(stats) {
+  const maxDone = Math.max(...stats.map(c => c.done), 1);
+  stats.forEach(c => {
+    c.donePct = Math.round(c.done / maxDone * 100);
+    c.score = Math.round((c.donePct + c.completionPct + c.onTimePct) / 3);
+  });
+  return stats;
+}
+
 function renderRankings() {
   const area = document.getElementById('rankingsArea');
 
@@ -2933,11 +2944,11 @@ function renderRankings() {
     const s = getOnTimeStats(tasks);
     const completionPct = tasks.length ? Math.round(done/tasks.length*100) : 0;
     const onTimePct = s.withTarget ? Math.round(s.onTime/s.withTarget*100) : 0;
-    const score = Math.round((done * 0.33) + (completionPct * 0.33) + (onTimePct * 0.33));
-    return { name, total: tasks.length, done, completionPct, onTimePct, onTime: s.onTime, late: s.late, withTarget: s.withTarget, score };
-  }).sort((a,b) => b.score - a.score);
+    return { name, total: tasks.length, done, completionPct, onTimePct, onTime: s.onTime, late: s.late, withTarget: s.withTarget };
+  });
+  applyPercentScore(consultantStats);
+  consultantStats.sort((a,b) => b.score - a.score);
 
-  const maxScore = Math.max(...consultantStats.map(c => c.score), 1);
   const posClass = i => ['g','s','b'][i] || 'o';
   const posMedal = i => ['🥇','🥈','🥉'][i] || `#${i+1}`;
   const scoreColor = s => s >= 60 ? 'var(--primary)' : s >= 30 ? 'var(--amber)' : 'var(--red)';
@@ -2948,19 +2959,19 @@ function renderRankings() {
 
     <!-- FORMULA BANNER -->
     <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 20px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
-      <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:14px">🏆 Performance Score Formula</div>
+      <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:14px">🏆 Performance Score Formula <span style="font-family:'IBM Plex Mono',monospace;font-weight:400;font-size:11px;color:var(--text-dim)">— average of three percentages (0–100%)</span></div>
       <div style="display:flex;gap:20px;flex-wrap:wrap">
         <div style="display:flex;align-items:center;gap:8px">
           <div style="width:28px;height:4px;background:var(--primary);border-radius:2px"></div>
-          <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--text-mid)">Tasks Completed × 0.33</span>
+          <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--text-mid)">Tasks Completed (% of top) ÷ 3</span>
         </div>
         <div style="display:flex;align-items:center;gap:8px">
           <div style="width:28px;height:4px;background:var(--blue);border-radius:2px"></div>
-          <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--text-mid)">Completion Rate × 0.33</span>
+          <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--text-mid)">Completion Rate ÷ 3</span>
         </div>
         <div style="display:flex;align-items:center;gap:8px">
           <div style="width:28px;height:4px;background:var(--purple);border-radius:2px"></div>
-          <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--text-mid)">On-Time Rate × 0.33</span>
+          <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--text-mid)">On-Time Rate ÷ 3</span>
         </div>
       </div>
     </div>
@@ -2985,7 +2996,7 @@ function renderRankings() {
             <div style="display:flex;align-items:center;gap:8px">
               <span style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--text-dim);width:70px;flex-shrink:0">Completed</span>
               <div style="flex:1;height:5px;background:var(--border);border-radius:3px;overflow:hidden">
-                <div style="width:${maxScore>0?Math.round(item.done/maxScore*100*0.33*3):0}%;height:100%;background:var(--green);border-radius:3px"></div>
+                <div style="width:${item.donePct}%;height:100%;background:var(--green);border-radius:3px"></div>
               </div>
               <span style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--green);width:28px;text-align:right;flex-shrink:0">${item.done}</span>
             </div>
@@ -3012,8 +3023,8 @@ function renderRankings() {
 
         <!-- Score -->
         <div style="flex-shrink:0;text-align:center;background:var(--surface2);border:1px solid var(--border2);border-radius:10px;padding:12px 16px;min-width:72px">
-          <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:26px;line-height:1;color:${scoreColor(item.score)}">${item.score}</div>
-          <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--text-dim);margin-top:3px">pts</div>
+          <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:26px;line-height:1;color:${scoreColor(item.score)}">${item.score}%</div>
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--text-dim);margin-top:3px">score</div>
         </div>
       </div>`).join('')}
     </div>
@@ -3030,10 +3041,10 @@ function renderRankings() {
         const s = getOnTimeStats(tasks);
         const completionPct = tasks.length ? Math.round(done/tasks.length*100) : 0;
         const onTimePct = s.withTarget ? Math.round(s.onTime/s.withTarget*100) : 0;
-        const score = Math.round((done * 0.33) + (completionPct * 0.33) + (onTimePct * 0.33));
-        return { name, total: tasks.length, done, completionPct, onTimePct, score };
-      }).sort((a,b) => b.score - a.score);
-      const maxA = Math.max(...abapStats.map(c => c.score), 1);
+        return { name, total: tasks.length, done, completionPct, onTimePct };
+      });
+      applyPercentScore(abapStats);
+      abapStats.sort((a,b) => b.score - a.score);
       return `<div class="card">
         <div class="card-header"><div class="card-title" style="color:var(--amber)">⚙ ABAP Performance Score</div></div>
         ${abapStats.map((item,i) => `
@@ -3045,7 +3056,7 @@ function renderRankings() {
               <div style="display:flex;align-items:center;gap:8px">
                 <span style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--text-dim);width:70px;flex-shrink:0">Completed</span>
                 <div style="flex:1;height:5px;background:var(--border);border-radius:3px;overflow:hidden">
-                  <div style="width:${maxA>0?Math.round(item.done/maxA*100*0.33*3):0}%;height:100%;background:var(--amber);border-radius:3px"></div>
+                  <div style="width:${item.donePct}%;height:100%;background:var(--amber);border-radius:3px"></div>
                 </div>
                 <span style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--amber);width:28px;text-align:right;flex-shrink:0">${item.done}</span>
               </div>
@@ -3066,8 +3077,8 @@ function renderRankings() {
             </div>
           </div>
           <div style="flex-shrink:0;text-align:center;background:var(--surface2);border:1px solid var(--border2);border-radius:10px;padding:12px 16px;min-width:72px">
-            <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:26px;line-height:1;color:var(--amber)">${item.score}</div>
-            <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--text-dim);margin-top:3px">pts</div>
+            <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:26px;line-height:1;color:var(--amber)">${item.score}%</div>
+            <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--text-dim);margin-top:3px">score</div>
           </div>
         </div>`).join('')}
       </div>`;
